@@ -42,27 +42,46 @@ const config: OAppOmniGraphHardhat = {
     contracts: [
         {
             contract: ethereumContract,
+            config: {
+                delegate: '0x155eef9731aff5ae6cb2741f7bec0f005037acb0',
+            },
         },
         {
             contract: lineaContract,
+            config: {
+                delegate: '0x1354fde75b51e388e79e9b721cf6fc9773ac8ac5',
+            },
         },
         {
             contract: solanaContract,
             config: {
-                owner: '8ATsKQ16gNa3M9hXF7zAPvkjEREmzyhrXGHM6aKPPPDm',
+                owner: '8pvYwZhuSY2GdW6zZ3PennYnRCuGtdK3BzBkGRmQbpeN',
+                delegate: '8pvYwZhuSY2GdW6zZ3PennYnRCuGtdK3BzBkGRmQbpeN',
             },
         },
         {
             contract: baseContract,
+            config: {
+                delegate: '0xc06e2968afd4a029d4623f9a5f534c45e5bf0bdf',
+            },
         },
         {
             contract: zksyncContract,
+            config: {
+                delegate: '0x91ff1c154b72004d0591868ceb98efdc4023371b',
+            },
         },
         {
             contract: mantleContract,
+            config: {
+                delegate: '0x5cc24db3b7f0099d141a4bc96b4fddf9f5f3b614',
+            },
         },
         {
             contract: sonicContract,
+            config: {
+                delegate: '0x3d2f54bac9eb3bdb360bc3bab6e77243377a3586',
+            },
         },
     ],
     connections: [

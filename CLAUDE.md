@@ -84,4 +84,6 @@ Production config uses 3/3 required DVNs on all connections: **LayerZero Labs + 
 
 Networks are defined in `hardhat.config.ts` with LayerZero `EndpointId` mappings. Environment variables `PRIVATE_KEY` (EVM) and `SOLANA_PRIVATE_KEY` (Solana) are required in `.env` for transactions.
 
-EVM OFT contracts are owned by Gnosis Safe multisigs but have a delegate (`0xc031C368b51c28266396273b0C6ce2489b00969d`) set on EndpointV2, allowing direct `setConfig()` calls without multisig for routine config operations.
+EVM OFT contracts are owned by Gnosis Safe multisigs, and the EndpointV2 delegate on each chain is that same Safe, so every `setConfig()` needs a Safe transaction.
+
+The Solana OFT admin and delegate were handed (2026-12-03) to Squads vault `8pvYwZhuSY2GdW6zZ3PennYnRCuGtdK3BzBkGRmQbpeN` (vault #0 of multisig `EMHat941KWKCvDmxS3iWtEGqnwSric5eHjssb4SENHF`). The read-only commands in the README's "Solana OFT Ownership" section show who holds what on-chain right now. Never set a Solana authority to the multisig account `EMHat…` itself: only the vault can sign.
