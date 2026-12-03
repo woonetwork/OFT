@@ -72,18 +72,43 @@ All EVM OFT contracts have been transferred to WOO Network treasury multisig (Gn
 
 ### EVM OFT Delegate
 
-Chi's developer address `0xc031C368b51c28266396273b0C6ce2489b00969d` has been set as the **delegate** on all EVM chains via LayerZero EndpointV2. This allows the delegate to call `setConfig()` (e.g. DVN changes, executor config) on behalf of the OApp without requiring multisig transactions for routine config operations.
+On every EVM chain the LayerZero EndpointV2 **delegate** is the same Safe as the owner (verified on-chain 2026-11-27). Any `setConfig()` call (DVN changes, executor config, libraries) therefore requires a Safe transaction.
 
 ### Solana OFT Ownership
 
-The Solana OFT program (`woo98ny1QLULqdTzpNM8PiJpwfzL5MJ9pAmLw1rfvk7`) ownership is held by Chi's developer Solana address:
+The OFT admin and endpoint delegate were handed from the deployer key `8ATsKQ16gNa3M9hXF7zAPvkjEREmzyhrXGHM6aKPPPDm` to the Squads vault on 2026-12-03, with a one-off Solana-only config (`lz:oapp:wire` for the delegate, then `lz:ownable:transfer-ownership` for the admin):
 
-| | Address |
-|---|---------|
-| Owner | `8ATsKQ16gNa3M9hXF7zAPvkjEREmzyhrXGHM6aKPPPDm` |
+- Delegate: [`MkY12YNo…`](https://solscan.io/tx/MkY12YNo8qwcuZzNbNC5tF6wQ5xHEwbM1VBwHKQoLFiJF3jh1qwGGdxefGdsi7cRPrRmr34kZEoJDVFJYBGxuta)
+- Admin: [`p9vrJPJj…`](https://solscan.io/tx/p9vrJPJjHxmthWumTARuGTVmRqoctVt35VRRCxfZWD7dH7o79u7Gd8sek42mUxWhJZqepZPbNAda6eHZ8DRYAhT)
+
+All privileged roles of the Solana OFT are held by the WOO Squads v4 multisig `EMHat941KWKCvDmxS3iWtEGqnwSric5eHjssb4SENHF` (3-of-7), **vault #0** ([Squads UI](https://app.squads.so/squads/8pvYwZhuSY2GdW6zZ3PennYnRCuGtdK3BzBkGRmQbpeN/transactions). The app URL uses the vault address, not the multisig account):
+
+| Role | Holder |
+|------|--------|
 | OFT Store | `8wX49KNNCPqfMUb8F1x3XipDEfqZnsCP5dDqxaxHjLCw` |
+| OFT admin (owner) | `8pvYwZhuSY2GdW6zZ3PennYnRCuGtdK3BzBkGRmQbpeN` (Squads vault #0) |
+| Endpoint delegate | `8pvYwZhuSY2GdW6zZ3PennYnRCuGtdK3BzBkGRmQbpeN` (Squads vault #0) |
+| Program upgrade authority (`woo98ny1QLULqdTzpNM8PiJpwfzL5MJ9pAmLw1rfvk7`) | `8pvYwZhuSY2GdW6zZ3PennYnRCuGtdK3BzBkGRmQbpeN` (Squads vault #0) |
+| Mint / freeze authority | `7GjWQNVEKAekGX5fwJcJaGbBXr49sFdfZ6DMZbg88PUW`, an SPL multisig (1/1) whose only signer is the OFT Store |
+| Pauser / unpauser | none |
 
-As the owner, Chi can directly perform config operations (DVN changes, enforced options, etc.) for the Solana OFT without multisig.
+Check the live state at any time (read-only, no key needed):
+
+```bash
+# Admin (owner) and delegate: both must print "The OApp is wired, no action is necessary"
+npx hardhat lz:oapp:wire --oapp-config layerzero.config.prod.ts \
+  --solana-program-id woo98ny1QLULqdTzpNM8PiJpwfzL5MJ9pAmLw1rfvk7 --dry-run
+npx hardhat lz:ownable:transfer-ownership --oapp-config layerzero.config.prod.ts \
+  --solana-program-id woo98ny1QLULqdTzpNM8PiJpwfzL5MJ9pAmLw1rfvk7 --dry-run
+
+# Program upgrade authority ("Authority" line)
+solana program show woo98ny1QLULqdTzpNM8PiJpwfzL5MJ9pAmLw1rfvk7 -u mainnet-beta
+
+# Mint / freeze authority (the SPL multisig above)
+spl-token display Dz8VutERqbHR2aFL5A3s1Ky4dG1unJT1jUFXXPaY9ytX -u mainnet-beta
+```
+
+Every Solana config change (peers, enforced options, DVNs, rate limits, pause) is a Squads proposal. To propose one from the wire task, pass `--multisig-key EMHat941KWKCvDmxS3iWtEGqnwSric5eHjssb4SENHF` (the multisig account, not the vault). `--solana-secret-key` must then belong to a multisig member with the Initiate permission. The signer only creates the vault transaction (vault index 0); open the proposal and vote on it in the Squads UI.
 
 ---
 
